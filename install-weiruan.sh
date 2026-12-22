@@ -19,7 +19,8 @@ sysctl --system >/dev/null 2>&1 || true
 echo "拥塞控制: $(cat /proc/sys/net/ipv4/tcp_congestion_control)"
 
 echo "=== 3. sing-box 节点 (VLESS+Reality+Vision+xudp, 10010) ==="
-command -v sing-box >/dev/null 2>&1 || curl -fsSL https://sing-box.app/install.sh | sh
+curl -fsSL https://sing-box.app/install.sh | sh
+sing-box version | head -1
 UUID=$(sing-box generate uuid)
 KEYPAIR=$(sing-box generate reality-keypair)
 PRIVATE_KEY=$(echo "$KEYPAIR" | awk -F': ' '/PrivateKey/{print $2}')
@@ -217,8 +218,8 @@ PY
     ;;
   uninstall)
     systemctl disable --now sing-box sing-box-s5 2>/dev/null || true
-    rm -rf /etc/sing-box /etc/sing-box-s5
-    rm -f /etc/systemd/system/sing-box-s5.service
+    rm -rf /etc/sing-box /etc/sing-box-s5 /tmp/sing-box-backup /tmp/sing-box-s5-backup
+    rm -f /etc/systemd/system/sing-box-s5.service "$(command -v sing-box 2>/dev/null)" /usr/local/bin/weiruan
     systemctl daemon-reload
     echo "sing-box 节点和 S5 已卸载（保活/调优/基础组件保留）"
     ;;
@@ -233,6 +234,38 @@ sleep 2
 echo "=== 服务状态 ==="
 echo "sing-box: $(systemctl is-active sing-box) / socat保活: $(systemctl is-active socat-keepalive) / S5: $(systemctl is-active sing-box-s5)"
 IP=$(curl -fsS --max-time 10 https://api.ipify.org || curl -s -4 --max-time 5 ifconfig.me || echo "查不到公网IP")
+echo "=== 自测（经公网IP+保活） ==="
+cat > /tmp/client-test.json <<TESTEOF
+{ "log": {"level":"error"},
+  "inbounds": [{ "type":"mixed","tag":"in","listen":"127.0.0.1","listen_port":18080 }],
+  "outbounds": [{ "type":"vless","tag":"out","server":"$IP","server_port":10010,
+    "uuid":"$UUID","flow":"xtls-rprx-vision","packet_encoding":"xudp",
+    "tls":{"enabled":true,"server_name":"azure.microsoft.com","insecure":true,
+      "utls":{"enabled":true,"fingerprint":"chrome"},
+      "reality":{"enabled":true,"public_key":"$PUBLIC_KEY","short_id":"$SHORT_ID"}}} ] }
+TESTEOF
+sing-box run -c /tmp/client-test.json >/tmp/client-test.log 2>&1 &
+TEST_PID=$!
+sleep 2
+curl -sS -m 15 -x socks5h://127.0.0.1:18080 -o /dev/null -w "SELFTEST TCP google: %{http_code}\n" https://www.google.com/ || echo TCP_GOOGLE_FAILED
+python3 - <<'PYEOF'
+import socket, struct
+s=socket.create_connection(("127.0.0.1",18080),timeout=10)
+s.sendall(b"\x05\x01\x00"); s.recv(2)
+s.sendall(b"\x05\x03\x00\x01\x00\x00\x00\x00\x00\x00")
+resp=s.recv(10)
+relay=("127.0.0.1", struct.unpack(">H", resp[8:10])[0])
+q=b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x07example\x03com\x00\x00\x01\x00\x01"
+pkt=b"\x00\x00\x00\x01"+socket.inet_aton("8.8.8.8")+struct.pack(">H",53)+q
+u=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); u.settimeout(10)
+u.sendto(pkt,relay)
+try:
+    data,_=u.recvfrom(2048); print("SELFTEST UDP DNS reply bytes:",len(data))
+except Exception as e:
+    print("SELFTEST UDP FAILED:",e)
+PYEOF
+kill $TEST_PID 2>/dev/null || true
+rm -f /tmp/client-test.json /tmp/client-test.log
 echo ""
 echo "===== 节点链接 ====="
 echo "vless://$UUID@$IP:10010?encryption=none&security=reality&sni=azure.microsoft.com&fp=chrome&pbk=$PUBLIC_KEY&sid=$SHORT_ID&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&allowInsecure=1#Azure-VLESS"

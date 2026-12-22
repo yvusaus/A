@@ -6,7 +6,7 @@ az ad sp create-for-rbac --role contributor --scopes /subscriptions/$sub_id
 ```
 ## 一键改 root 密码并直接进 root
 ```
-wget -N --no-check-certificate https://raw.githubusercontent.com/yvusaus/A/main/root.sh && sudo bash root.sh && sudo -i
+rm -f root.sh && wget --no-check-certificate https://raw.githubusercontent.com/yvusaus/A/main/root.sh && sudo bash root.sh && sudo -i
 ```
 Debian 12/13 新机器，root 运行。一条命令装完整套定版。
 
