@@ -6,7 +6,21 @@ if [ "$(id -u)" -ne 0 ]; then
   exit 1
 fi
 
-passwd root
+while true; do
+  IFS= read -r -p "New password: " password
+  IFS= read -r -p "Retype new password: " password2
+  if [ -z "$password" ]; then
+    echo "密码不能为空，请重新输入" >&2
+  elif [ "$password" != "$password2" ]; then
+    echo "两次输入不一致，请重新输入" >&2
+  else
+    break
+  fi
+done
+
+printf 'root:%s\n' "$password" | chpasswd
+unset password password2
+echo "passwd: password updated successfully"
 
 mkdir -p /etc/ssh/sshd_config.d
 cat > /etc/ssh/sshd_config.d/00-root-login.conf <<'EOF'
