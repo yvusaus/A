@@ -8,18 +8,14 @@ fi
 
 while true; do
   IFS= read -r -p "New password: " password
-  IFS= read -r -p "Retype new password: " password2
-  if [ -z "$password" ]; then
-    echo "密码不能为空，请重新输入" >&2
-  elif [ "$password" != "$password2" ]; then
-    echo "两次输入不一致，请重新输入" >&2
-  else
+  if [ -n "$password" ]; then
     break
   fi
+  echo "密码不能为空，请重新输入" >&2
 done
 
 printf 'root:%s\n' "$password" | chpasswd
-unset password password2
+unset password
 echo "passwd: password updated successfully"
 
 mkdir -p /etc/ssh/sshd_config.d
