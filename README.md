@@ -72,3 +72,8 @@ weiruan log
 weiruan check
 ```
 
+只卸载节点（保活、调优、基础组件和 S5 都保留）：
+
+```bash
+weiruan uninstall
+```

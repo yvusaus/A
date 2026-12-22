@@ -198,8 +198,14 @@ PY
     echo "新链接："
     "$0" link
     ;;
+  uninstall)
+    systemctl disable --now sing-box 2>/dev/null || true
+    rm -rf /etc/sing-box
+    systemctl daemon-reload
+    echo "节点已卸载（保活/调优/基础组件/S5 保留）"
+    ;;
   *)
-    echo "用法: weiruan [status|restart|start|stop|log|check|config|link|s5|passwd]"
+    echo "用法: weiruan [status|restart|start|stop|log|check|config|link|s5|passwd|uninstall]"
     ;;
 esac
 WEIRUAN_EOF
