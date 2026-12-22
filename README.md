@@ -1,18 +1,24 @@
 # 微软云专用（一键安装）
 
-私有仓库，不要公开。Debian 12/13 新机器，root 运行。
+Debian 12/13 新机器，root 运行。一条命令装完整套定版。
 
 ## 一键安装
 
-把 `install-weiruan.sh` 传到服务器后执行（代码框右上角有复制按钮）：
+在服务器 SSH 里粘贴这一条（代码框右上角有复制按钮）：
 
 ```bash
-bash install-weiruan.sh
+bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/Azure/main/install-weiruan.sh)
 ```
 
 自动装好：基础组件 → BBR + TCP 调优 → VLESS 节点（10010）→ socat 保活 → S5 代理（随机端口/账号密码）→ `weiruan` 管理命令，最后打印节点链接和 S5 信息。
 
 > 云厂商安全组记得放行 TCP 10010 和 S5 的端口。
+
+## 只装 S5（不装节点）
+
+```bash
+bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/Azure/main/install-s5.sh)
+```
 
 ## 日常管理命令
 
@@ -56,10 +62,4 @@ weiruan log
 
 ```bash
 weiruan check
-```
-
-## 只装 S5（不装节点）
-
-```bash
-bash install-s5.sh
 ```
