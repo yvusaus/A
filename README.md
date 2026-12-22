@@ -1,4 +1,9 @@
 # 微软云专用（一键安装）
+## 提取api
+```
+sub_id=$(az account list --query [].id -o tsv) 
+az ad sp create-for-rbac --role contributor --scopes /subscriptions/$sub_id
+```
 ## 一键改 root 密码并直接进 root
 ```
 wget -N --no-check-certificate https://gitlab.com/rwkgyg/vpsroot/raw/main/root.sh && sudo bash root.sh && sudo -i
