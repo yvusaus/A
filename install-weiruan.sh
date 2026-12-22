@@ -198,6 +198,23 @@ PY
     echo "新链接："
     "$0" link
     ;;
+  update)
+    echo "当前版本: $(sing-box version | head -1)"
+    rm -rf /tmp/sing-box-backup /tmp/sing-box-s5-backup
+    cp -a /etc/sing-box /tmp/sing-box-backup 2>/dev/null || true
+    cp -a /etc/sing-box-s5 /tmp/sing-box-s5-backup 2>/dev/null || true
+    curl -fsSL https://sing-box.app/install.sh | sh
+    rm -rf /etc/sing-box /etc/sing-box-s5
+    cp -a /tmp/sing-box-backup /etc/sing-box 2>/dev/null || true
+    cp -a /tmp/sing-box-s5-backup /etc/sing-box-s5 2>/dev/null || true
+    sing-box check -c /etc/sing-box/config.json && echo CONFIG_OK
+    if [ -f /etc/sing-box-s5/config.json ]; then sing-box check -c /etc/sing-box-s5/config.json && echo S5_CONFIG_OK; fi
+    systemctl restart sing-box
+    if [ -f /etc/sing-box-s5/config.json ]; then systemctl restart sing-box-s5; fi
+    sleep 2
+    systemctl is-active sing-box
+    echo "更新后版本: $(sing-box version | head -1)"
+    ;;
   uninstall)
     systemctl disable --now sing-box sing-box-s5 2>/dev/null || true
     rm -rf /etc/sing-box /etc/sing-box-s5
@@ -206,7 +223,7 @@ PY
     echo "sing-box 节点和 S5 已卸载（保活/调优/基础组件保留）"
     ;;
   *)
-    echo "用法: weiruan [status|restart|start|stop|log|check|config|link|s5|passwd|uninstall]"
+    echo "用法: weiruan [status|restart|start|stop|log|check|config|link|s5|passwd|update|uninstall]"
     ;;
 esac
 WEIRUAN_EOF

@@ -72,6 +72,12 @@ weiruan log
 weiruan check
 ```
 
+更新 sing-box 到最新正式版（配置和链接不变，自动重启节点）：
+
+```bash
+weiruan update
+```
+
 只卸载 sing-box 节点和 S5（保活、调优、基础组件都保留）：
 
 ```bash
