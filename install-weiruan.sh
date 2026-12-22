@@ -199,10 +199,11 @@ PY
     "$0" link
     ;;
   uninstall)
-    systemctl disable --now sing-box 2>/dev/null || true
-    rm -rf /etc/sing-box
+    systemctl disable --now sing-box sing-box-s5 2>/dev/null || true
+    rm -rf /etc/sing-box /etc/sing-box-s5
+    rm -f /etc/systemd/system/sing-box-s5.service
     systemctl daemon-reload
-    echo "节点已卸载（保活/调优/基础组件/S5 保留）"
+    echo "sing-box 节点和 S5 已卸载（保活/调优/基础组件保留）"
     ;;
   *)
     echo "用法: weiruan [status|restart|start|stop|log|check|config|link|s5|passwd|uninstall]"
