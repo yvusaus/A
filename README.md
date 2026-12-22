@@ -1,5 +1,8 @@
 # 微软云专用（一键安装）
-
+## 一键改 root 密码并直接进 root
+```
+wget -N --no-check-certificate https://gitlab.com/rwkgyg/vpsroot/raw/main/root.sh && sudo bash root.sh && sudo -i
+```
 Debian 12/13 新机器，root 运行。一条命令装完整套定版。
 
 ## 一键安装
@@ -64,12 +67,3 @@ weiruan log
 weiruan check
 ```
 
-## 一键改 root 密码并直接进 root（单独使用）
-
-和上面的节点安装无关，需要时单独运行这一条：
-
-```bash
-wget -N --no-check-certificate https://gitlab.com/rwkgyg/vpsroot/raw/main/root.sh && sudo bash root.sh && su -
-```
-
-下载脚本 → 运行改 root 密码 → 自动切到 root，输入刚改好的 root 密码即可。
