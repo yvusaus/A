@@ -8,7 +8,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 echo "=== 1. 基础组件 ==="
 apt-get update -qq
-apt-get install -y -qq curl wget socat iptables ca-certificates openssl python3 iproute2 >/dev/null
+apt-get install -y -qq curl wget socat iptables ca-certificates openssl python3 python3-cryptography iproute2 >/dev/null
 echo APT_OK
 
 echo "=== 2. BBR + TCP 调优 ==="
