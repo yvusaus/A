@@ -155,7 +155,7 @@ pub=X25519PrivateKey.from_private_bytes(priv).public_key().public_bytes(serializ
 pbk=base64.urlsafe_b64encode(pub).decode().rstrip('=')
 sid=r['short_id'][0]; sni=ib['tls']['server_name']; port=ib['listen_port']
 ip=subprocess.check_output(['curl','-s','-4','--max-time','5','ifconfig.me']).decode().strip()
-print(f"vless://{u}@{ip}:{port}?encryption=none&security=reality&sni={sni}&fp=chrome&pbk={pbk}&sid={sid}&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&allowInsecure=1#Azure-VLESS")
+print(f"vless://{u}@{ip}:{port}?encryption=none&security=reality&sni={sni}&fp=chrome&pbk={pbk}&sid={sid}&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&allowInsecure=1#VLESS+Reality")
 import os
 if os.path.exists('/etc/sing-box-s5/config.json'):
     s=json.load(open('/etc/sing-box-s5/config.json'))
@@ -268,7 +268,7 @@ kill $TEST_PID 2>/dev/null || true
 rm -f /tmp/client-test.json /tmp/client-test.log
 echo ""
 echo "===== 节点链接 ====="
-echo "vless://$UUID@$IP:10010?encryption=none&security=reality&sni=azure.microsoft.com&fp=chrome&pbk=$PUBLIC_KEY&sid=$SHORT_ID&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&allowInsecure=1#Azure-VLESS"
+echo "vless://$UUID@$IP:10010?encryption=none&security=reality&sni=azure.microsoft.com&fp=chrome&pbk=$PUBLIC_KEY&sid=$SHORT_ID&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&allowInsecure=1#VLESS+Reality"
 echo ""
 weiruan s5 || true
 echo ""
