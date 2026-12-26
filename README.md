@@ -17,10 +17,6 @@ Debian 12/13 新机器，root 运行。一条命令装完整套定版。
 bash <(wget -qO- https://raw.githubusercontent.com/yvusaus/A/main/install-weiruan.sh)
 ```
 
-自动装好：基础组件 → BBR + TCP 调优 → VLESS 节点（10010）→ socat 保活 → S5 代理（随机端口/账号密码）→ `weiruan` 管理命令，最后打印节点链接和 S5 信息。
-
-> 云厂商安全组记得放行 TCP 10010 和 S5 的端口。
-
 ## 只装 S5（不装节点）
 
 ```bash
