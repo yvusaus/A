@@ -155,7 +155,16 @@ pub=X25519PrivateKey.from_private_bytes(priv).public_key().public_bytes(serializ
 pbk=base64.urlsafe_b64encode(pub).decode().rstrip('=')
 sid=r['short_id'][0]; sni=ib['tls']['server_name']; port=ib['listen_port']
 ip=subprocess.check_output(['curl','-s','-4','--max-time','5','ifconfig.me']).decode().strip()
-print(f"vless://{u}@{ip}:{port}?encryption=none&security=reality&sni={sni}&fp=chrome&pbk={pbk}&sid={sid}&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&allowInsecure=1#VLESS+Reality")
+name='VLESS+Reality'
+for _url in ('https://ipinfo.io/country','http://ip-api.com/line/?fields=countryCode'):
+    try:
+        cc=subprocess.check_output(['curl','-s','--max-time','5',_url]).decode().strip().upper()
+        if len(cc)==2 and cc.isalpha():
+            name=''.join(chr(0x1F1E6+ord(ch)-65) for ch in cc)
+            break
+    except Exception:
+        pass
+print(f"vless://{u}@{ip}:{port}?encryption=none&security=reality&sni={sni}&fp=chrome&pbk={pbk}&sid={sid}&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&allowInsecure=1#{name}")
 import os
 if os.path.exists('/etc/sing-box-s5/config.json'):
     s=json.load(open('/etc/sing-box-s5/config.json'))
@@ -268,7 +277,9 @@ kill $TEST_PID 2>/dev/null || true
 rm -f /tmp/client-test.json /tmp/client-test.log
 echo ""
 echo "===== 节点链接 ====="
-echo "vless://$UUID@$IP:10010?encryption=none&security=reality&sni=azure.microsoft.com&fp=chrome&pbk=$PUBLIC_KEY&sid=$SHORT_ID&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&allowInsecure=1#VLESS+Reality"
+FLAG=$(for u in https://ipinfo.io/country 'http://ip-api.com/line/?fields=countryCode'; do curl -s --max-time 5 "$u"; echo; done | python3 -c "import sys;cc=[l.strip().upper() for l in sys.stdin if len(l.strip())==2 and l.strip().isalpha()];print(''.join(chr(0x1F1E6+ord(c)-65) for c in cc[0]) if cc else 'VLESS+Reality')" 2>/dev/null)
+[ -n "$FLAG" ] || FLAG='VLESS+Reality'
+echo "vless://$UUID@$IP:10010?encryption=none&security=reality&sni=azure.microsoft.com&fp=chrome&pbk=$PUBLIC_KEY&sid=$SHORT_ID&type=tcp&flow=xtls-rprx-vision&packetEncoding=xudp&allowInsecure=1#$FLAG"
 echo ""
 weiruan s5 || true
 echo ""
