@@ -1,4 +1,3 @@
-# 微软云专用（一键安装）
 ## 提取api
 ```
 sub_id=$(az account list --query [].id -o tsv) 
